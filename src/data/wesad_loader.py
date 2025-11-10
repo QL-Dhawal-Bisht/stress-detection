@@ -26,6 +26,7 @@ class WESADDataset(Dataset):
 
         self.data = []
         self.labels = []
+        self.subject_ids = []
 
         if self.preload:
             self._preload_all()
@@ -61,6 +62,8 @@ class WESADDataset(Dataset):
 
         for path in self._files:
             d = self._load_pkl(path)
+            subject_id = int(os.path.basename(os.path.dirname(path)).replace("S", ""))
+
 
             if "signal" not in d:
                 continue
@@ -113,23 +116,26 @@ class WESADDataset(Dataset):
 
             self.data.append(signal)
             self.labels.append(label)
+            self.subject_ids.append(subject_id)
+
 
     def __len__(self):
         return len(self.data)
 
-    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor]:
+    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         sample = np.asarray(self.data[idx], dtype=np.float32)
         label = int(self.labels[idx])
+        subject_id = self.subject_ids[idx]
 
         sample = torch.tensor(sample, dtype=torch.float32)
         label = torch.tensor(label, dtype=torch.long)
 
-        return sample, label
+        return sample, label, subject_id
 
 
 # Quick test
 if __name__ == "__main__":
     ds = WESADDataset(data_dir="data/wesad", sensor="chest", preload=True)
     print("Loaded:", len(ds))
-    x, y = ds[0]
-    print(x.shape, y)
+    x, y, sub_id = ds[0]
+    print(x.shape, y, sub_id)

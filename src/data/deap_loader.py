@@ -17,6 +17,8 @@ class DEAPDataset(Dataset):
         if preload:
             for f in files:
                 path = os.path.join(self.data_dir, f)
+                subject_id = int(f.replace(".dat", "").replace("s", ""))
+
 
                 arr = np.load(path, allow_pickle=True)
                 if not isinstance(arr, dict):
@@ -31,7 +33,7 @@ class DEAPDataset(Dataset):
 
                     label = 1 if y[1] > 5 else 0     # binary stress
 
-                    self.samples.append((x, label))
+                    self.samples.append((x, label, subject_id))
 
         print(f"✅ Loaded {len(self.samples)} deap samples.")
 
@@ -39,7 +41,7 @@ class DEAPDataset(Dataset):
         return len(self.samples)
 
     def __getitem__(self, idx):
-        x, y = self.samples[idx]
+        x, y, subject_id = self.samples[idx]
         x = torch.tensor(x, dtype=torch.float32)
         y = torch.tensor(y, dtype=torch.long)
-        return x, y
+        return x, y, subject_id
